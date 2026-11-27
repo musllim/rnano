@@ -84,6 +84,17 @@ impl Editor {
         self.cursor_col += 1;
     }
 
+    pub fn delete(&mut self) {
+        if self.lines[self.cursor_row].len() > self.cursor_col {
+            let start = Self::get_char_idx(&self.lines[self.cursor_row], self.cursor_col);
+            let end = Self::get_char_idx(&self.lines[self.cursor_row], self.cursor_col + 1);
+            self.lines[self.cursor_row].replace_range(start..end, "");
+        } else if self.lines.len() > self.cursor_row {
+            let next_line = self.lines.remove(self.cursor_row + 1);
+            self.lines[self.cursor_row].push_str(&next_line);
+        }
+    }
+
     pub fn backspace(&mut self) {
         if self.cursor_col > 0 {
             let start = Self::get_char_idx(&self.lines[self.cursor_row], self.cursor_col - 1);

@@ -72,6 +72,7 @@ fn main() -> Result<()> {
                 && matches!(key.code, KeyCode::Char('s') | KeyCode::Char('S'))
             {
                 editor.save_doc();
+                continue;
             }
 
             match key.code {
@@ -79,6 +80,7 @@ fn main() -> Result<()> {
                 KeyCode::Down => editor.move_down(),
                 KeyCode::Left => editor.move_left(),
                 KeyCode::Right => editor.move_right(),
+                KeyCode::Delete => editor.delete(),
                 KeyCode::Backspace => editor.backspace(),
                 KeyCode::Enter => editor.new_line(),
                 KeyCode::Char(c) => editor.insert_char(c),
