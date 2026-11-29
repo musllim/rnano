@@ -7,6 +7,8 @@ pub struct Editor {
     pub cursor_row: usize,
     pub cursor_col: usize,
     pub is_dirty: bool,
+    pub scroll_row: usize,
+    pub scroll_col: usize,
 }
 
 impl Editor {
@@ -31,6 +33,8 @@ impl Editor {
             cursor_row: 0,
             cursor_col: 0,
             is_dirty: false,
+            scroll_row: 0,
+            scroll_col: 0,
         }
     }
 
