@@ -6,6 +6,7 @@ pub struct Editor {
     pub status: String,
     pub cursor_row: usize,
     pub cursor_col: usize,
+    pub is_dirty: bool,
 }
 
 impl Editor {
@@ -29,6 +30,7 @@ impl Editor {
             status,
             cursor_row: 0,
             cursor_col: 0,
+            is_dirty: false,
         }
     }
 
@@ -82,6 +84,7 @@ impl Editor {
         let char_at_idx = Self::get_char_idx(&self.lines[self.cursor_row], self.cursor_col);
         self.lines[self.cursor_row].insert(char_at_idx, ch);
         self.cursor_col += 1;
+        self.is_dirty = true;
     }
 
     pub fn delete(&mut self) {
@@ -89,9 +92,13 @@ impl Editor {
             let start = Self::get_char_idx(&self.lines[self.cursor_row], self.cursor_col);
             let end = Self::get_char_idx(&self.lines[self.cursor_row], self.cursor_col + 1);
             self.lines[self.cursor_row].replace_range(start..end, "");
+            self.is_dirty = true;
         } else if self.lines.len() > self.cursor_row {
-            let next_line = self.lines.remove(self.cursor_row + 1);
-            self.lines[self.cursor_row].push_str(&next_line);
+            if self.cursor_row > 0 && self.cursor_col > 0 {
+                let next_line = self.lines.remove(self.cursor_row + 1);
+                self.lines[self.cursor_row].push_str(&next_line);
+                self.is_dirty = true;
+            }
         }
     }
 
@@ -101,12 +108,14 @@ impl Editor {
             let end = Self::get_char_idx(&self.lines[self.cursor_row], self.cursor_col);
             self.lines[self.cursor_row].replace_range(start..end, "");
             self.cursor_col -= 1;
+            self.is_dirty = true;
         } else if self.cursor_row > 0 {
             let prev_line = self.lines.remove(self.cursor_row);
             self.cursor_row -= 1;
             let prev_len = self.current_line_len();
             self.lines[self.cursor_row].push_str(&prev_line);
             self.cursor_col = prev_len;
+            self.is_dirty = true;
         }
     }
     pub fn new_line(&mut self) {
@@ -117,6 +126,7 @@ impl Editor {
         self.cursor_row += 1;
         self.cursor_col = 0;
         self.lines.insert(self.cursor_row, right_half);
+        self.is_dirty = true;
     }
 
     pub fn save_doc(&mut self) {
@@ -130,6 +140,7 @@ impl Editor {
         match fs::write(path, doc) {
             Ok(_) => {
                 self.status = format!("Wrote {}", path);
+                self.is_dirty = false;
             }
             Err(e) => {
                 self.status = format!("Save failed: {}", e);
